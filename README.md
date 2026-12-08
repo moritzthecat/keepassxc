@@ -52,6 +52,31 @@ For a full list of keyboard shortcuts, see [KeyboardShortcuts.adoc](./docs/topic
 
 Detailed instructions are available in the [Build and Install](./INSTALL.md) page and in the [Wiki](https://github.com/keepassxreboot/keepassxc/wiki/Building-KeePassXC).
 
+### macOS: Auto-Type permissions
+
+This preview builds the app as `local.keepassxc.keepassxc` instead of
+`org.keepassxc.keepassxc`. macOS ties Accessibility and Screen Recording
+permissions to the bundle identifier *plus* the code signature, so a self-built
+app reusing the upstream identifier never receives them: the toggle in System
+Settings looks enabled, but Auto-Type does nothing.
+
+With its own identifier macOS prompts for both permissions on first use.
+After the prompt: **System Settings -> Privacy & Security -> Accessibility** and
+**Screen Recording** -> enable KeePassXC, then restart it once. Screen Recording
+is only needed for *global* Auto-Type (hotkey while another app is focused);
+per-entry Auto-Type needs Accessibility only.
+
+If you granted permissions to an earlier build with the old identifier:
+
+```bash
+tccutil reset Accessibility local.keepassxc.keepassxc
+tccutil reset ScreenCapture local.keepassxc.keepassxc
+```
+
+Touch ID Quick Unlock is a separate matter: it additionally requires an
+Apple-issued signing identity and a provisioning profile, which third-party
+builds cannot obtain.
+
 ## Contributing
 
 We are always looking for suggestions on how to improve KeePassXC. If you find any bugs or have an idea for a new feature, please let us know by opening a report in the [issue tracker](https://github.com/keepassxreboot/keepassxc/issues) on GitHub, or join us on [Matrix community channel](https://matrix.to/#/!zUxwGnFkUyycpxeHeM:matrix.org?via=matrix.org) or [Matrix development channel](https://matrix.to/#/!RhJPJPGwQIFVQeXqZa:matrix.org?via=matrix.org), or on IRC in [Libera.Chat](https://web.libera.chat/) channels #keepassxc and #keepassxc-dev.

@@ -432,8 +432,18 @@ if(WIN32)
     target_sources(${PROGNAME} PUBLIC ${WIN32_ResourceFiles})
 
 elseif(APPLE AND WITH_APP_BUNDLE)
-    # Own bundle id: keeps TCC (Accessibility / Screen Recording) grants separate
-    # from the official KeePassXC app, whose grant is bound to team G2S7P7J672.
+    # macOS identifies an app by its bundle identifier *and* its code signature.
+    # Auto-Type needs two system permissions: Accessibility (to inject keystrokes)
+    # and Screen Recording (to read the title of the focused window for global
+    # Auto-Type). Those grants are stored per bundle identifier in the system TCC
+    # database, and the entry created for the official KeePassXC release is bound
+    # to signing team G2S7P7J672. A locally built copy that reuses
+    # org.keepassxc.keepassxc inherits that requirement: the switch in System
+    # Settings looks enabled, but the grant is not honoured for a self-built,
+    # ad-hoc signed binary, and Auto-Type silently does nothing.
+    # Using our own identifier makes macOS ask for the permissions normally, so
+    # Auto-Type works for anyone building this preview. Nothing else changes -
+    # .kdbx handling, the browser extension and Quick Unlock are unaffected.
     set(MACOSX_BUNDLE_IDENTIFIER local.keepassxc.keepassxc)
     set(MACOSX_BUNDLE_ICON_NAME keepassxc)
     set(MACOSX_BUNDLE_APPLE_ENTITLEMENTS "${CMAKE_SOURCE_DIR}/share/macosx/keepassxc.entitlements")
